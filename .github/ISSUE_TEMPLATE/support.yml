@@ -1,0 +1,80 @@
+name: Get support
+description: Report a problem with one of the multifarious tools, or ask a question about it.
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for getting in touch.  Requests are read in the order they arrive, and you'll get a reply here.
+
+        **This issue is public.**  Don't include customer files, confidential text, licence details or anything else you wouldn't post openly.  If I need files to reproduce a problem, I'll ask for them by email.
+
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type
+      options:
+        - Problem
+        - Question
+    validations:
+      required: true
+
+  # One line per tool.  The labelling workflow adds a "tool: <name>" label for
+  # the option chosen, so a new tool needs only its line here.
+  - type: dropdown
+    id: tool
+    attributes:
+      label: Tool
+      options:
+        - DVT Reminder
+        - LLM-Powered TQE for SDLXLIFF
+        - Localyzer Connect for Trados
+        - Localyzer Connect - File type Settings
+        - multifariousAsciiDoc File Type for Trados Studio
+        - multifariousCAD File Type for Trados Studio
+        - multifariousICU Support for Trados Studio
+        - multifariousLaTeX File Type for Trados Studio
+        - multifariousMCP
+        - multifariousYAML File Type for Trados Studio
+        - Project Cleanup
+        - RSS Feed Finder
+        - SDLXLIFF Refiner
+        - splitTMX
+        - TC Recall
+        - Trados AI Monitor
+        - Trados Callback Catcher
+        - Trados PowerShell MCP
+        - tradosClarity
+        - Something else
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Tool version
+      description: Shown in the tool's About window, or in Trados Studio under Plug-ins.
+      placeholder: "1.2.0"
+
+  - type: input
+    id: environment
+    attributes:
+      label: Trados Studio and Windows versions
+      description: Where they matter.
+      placeholder: "Trados Studio 2024 SR1, Windows 11"
+
+  - type: textarea
+    id: details
+    attributes:
+      label: What happened
+      description: For a problem, what you did, what you expected and what you saw, with any error message.  For a question, the question.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: public
+    attributes:
+      label: Before you submit
+      options:
+        - label: I haven't included customer files or confidential data.  I understand this issue is public.
+          required: true

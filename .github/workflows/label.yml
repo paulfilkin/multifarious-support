@@ -1,0 +1,62 @@
+# Labels each new support request from its form: "problem" or "question", and
+# "tool: <name>".  A label is created the first time it's needed.  Only values
+# listed in the form are accepted, so editing an issue's text can't make labels.
+name: Label support requests
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/ISSUE_TEMPLATE/support.yml
+          sparse-checkout-cone-mode: false
+
+      - name: Add the labels
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number }}
+          BODY: ${{ github.event.issue.body }}
+        run: |
+          set -euo pipefail
+          form=.github/ISSUE_TEMPLATE/support.yml
+
+          # The answer under a "### <heading>" in the issue body.
+          answer() {
+            printf '%s\n' "$BODY" | tr -d '\r' | awk -v h="### $1" '
+              $0 == h { found = 1; next }
+              found && /^### / { exit }
+              found && NF { print; exit }'
+          }
+
+          # The options of one dropdown in the form, one per line.
+          options() {
+            awk -v id="id: $1" '
+              index($0, id) { found = 1; next }
+              found && /^  - type:/ { exit }
+              found && /^ *- / { sub(/^ *- /, ""); print }' "$form"
+          }
+
+          type=$(answer Type)
+          tool=$(answer Tool)
+
+          if options type | grep -qxF -- "$type"; then
+            label=$(printf '%s' "$type" | tr '[:upper:]' '[:lower:]')
+            gh label create "$label" --color d4c5f9 --force >/dev/null
+            gh issue edit "$NUMBER" --add-label "$label"
+          fi
+
+          if [ "$tool" != "Something else" ] && options tool | grep -qxF -- "$tool"; then
+            label="tool: $tool"
+            gh label create "$label" --color c5def5 --force >/dev/null
+            gh issue edit "$NUMBER" --add-label "$label"
+          fi
