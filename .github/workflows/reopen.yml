@@ -1,0 +1,26 @@
+# Reopens a closed request when the person who raised it comments, as GitHub
+# doesn't let them reopen an issue someone else closed. Comments from anyone
+# else leave it closed.
+name: Reopen on a reply
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  issues: write
+
+jobs:
+  reopen:
+    if: >-
+      github.event.issue.state == 'closed' &&
+      !github.event.issue.pull_request &&
+      github.event.comment.user.id == github.event.issue.user.id
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reopen the issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: gh issue reopen "$NUMBER"

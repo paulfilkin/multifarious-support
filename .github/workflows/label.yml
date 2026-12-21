@@ -56,7 +56,8 @@ jobs:
           fi
 
           if [ "$tool" != "Something else" ] && options tool | grep -qxF -- "$tool"; then
-            label="tool: $tool"
+            # Without the ending, the longest names fit GitHub's label length limit.
+            label="tool: ${tool% for Trados Studio}"
             gh label create "$label" --color c5def5 --force >/dev/null
             gh issue edit "$NUMBER" --add-label "$label"
           fi
