@@ -45,6 +45,7 @@ body:
         - Trados Callback Catcher
         - Trados PowerShell MCP
         - tradosClarity
+        - Vocabula
         - Something else
     validations:
       required: true
